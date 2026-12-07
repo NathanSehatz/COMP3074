@@ -1,6 +1,11 @@
 package ca.gbc.comp3074.sehatzadeh_nathan.questhunt
 
 import android.os.Bundle
+import android.location.Geocoder
+import androidx.activity.result.contract.ActivityResultContracts
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import java.io.IOException
 import android.widget.Button
 import android.widget.TextView
 import android.widget.Toast
@@ -11,6 +16,12 @@ import android.content.Intent
 import android.view.View
 
 class PointDetailsActivity : AppCompatActivity() {
+
+    private val editPointLauncher = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult()
+    ) {
+        recreate()
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -36,6 +47,9 @@ class PointDetailsActivity : AppCompatActivity() {
 
         val btnDeletePoint =
             findViewById<Button>(R.id.btnDeletePoint)
+
+        val btnViewMap = findViewById<Button>(R.id.btnViewMap)
+        btnViewMap.isEnabled = false
 
         val locationId = intent.getIntExtra("locationId", 0)
         val databasePointId = intent.getIntExtra("databasePointId", 0)
@@ -69,7 +83,7 @@ class PointDetailsActivity : AppCompatActivity() {
             btnEditPoint.setOnClickListener {
                 val intent = Intent(this, AddPointActivity::class.java)
                 intent.putExtra("pointId", databasePointId)
-                startActivity(intent)
+                editPointLauncher.launch(intent)
             }
 
 
@@ -112,6 +126,10 @@ class PointDetailsActivity : AppCompatActivity() {
                     txtLocationDescription.text =
                         "Address: ${point.address}\n\nTags: ${point.tags.joinToString(", ")}"
                     txtChallenge.text = point.task
+                    btnViewMap.isEnabled = true
+                    btnViewMap.setOnClickListener {
+                        openMap(point.name, point.address, btnViewMap)
+                    }
 
                     val progressId = databasePointId + 1000
 
@@ -173,6 +191,18 @@ class PointDetailsActivity : AppCompatActivity() {
             }
 
             if (locationId in 1..3) {
+                val address = when (locationId) {
+                    1 -> "High Park, Toronto, Ontario, Canada"
+                    2 -> "Royal Ontario Museum, Toronto, Ontario, Canada"
+                    else -> "Toronto Reference Library, Toronto, Ontario, Canada"
+                }
+
+                txtLocationDescription.append("\n\nAddress: $address")
+                btnViewMap.isEnabled = true
+                btnViewMap.setOnClickListener {
+                    openMap(txtLocationName.text.toString(), address, btnViewMap)
+                }
+
                 updateStatus(locationId)
 
                 btnComplete.setOnClickListener {
@@ -186,6 +216,49 @@ class PointDetailsActivity : AppCompatActivity() {
                     ).show()
                 }
             }
+        }
+    }
+    @Suppress("DEPRECATION")
+    private fun openMap(name: String, address: String, button: Button) {
+        button.isEnabled = false
+        button.text = "Finding Location..."
+
+        lifecycleScope.launch {
+            val result = try {
+                withContext(Dispatchers.IO) {
+                    if (Geocoder.isPresent()) {
+                        Geocoder(this@PointDetailsActivity)
+                            .getFromLocationName(address, 1)
+                            ?.firstOrNull()
+                    } else {
+                        null
+                    }
+                }
+            } catch (_: IOException) {
+                null
+            } catch (_: IllegalArgumentException) {
+                null
+            } catch (_: SecurityException) {
+                null
+            }
+
+            button.isEnabled = true
+            button.text = "View Map"
+
+            if (result == null || !result.hasLatitude() || !result.hasLongitude()) {
+                Toast.makeText(
+                    this@PointDetailsActivity,
+                    "Location not found. Check the address and internet connection.",
+                    Toast.LENGTH_LONG
+                ).show()
+                return@launch
+            }
+
+            val mapIntent = Intent(this@PointDetailsActivity, MapActivity::class.java)
+            mapIntent.putExtra("POINT_NAME", name)
+            mapIntent.putExtra("LATITUDE", result.latitude)
+            mapIntent.putExtra("LONGITUDE", result.longitude)
+            startActivity(mapIntent)
         }
     }
 }
