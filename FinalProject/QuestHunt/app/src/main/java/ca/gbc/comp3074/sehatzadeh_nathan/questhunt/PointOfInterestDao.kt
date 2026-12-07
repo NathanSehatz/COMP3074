@@ -10,7 +10,7 @@ import androidx.room.Update
 interface PointOfInterestDao {
 
     @Insert
-    suspend fun insert(point: PointOfInterest)
+    suspend fun insert(point: PointOfInterest): Long
 
     @Update
     suspend fun update(point: PointOfInterest)

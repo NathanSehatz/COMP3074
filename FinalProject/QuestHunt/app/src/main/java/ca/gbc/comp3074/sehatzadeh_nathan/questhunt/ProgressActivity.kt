@@ -36,14 +36,13 @@ class ProgressActivity : AppCompatActivity() {
     private fun updateProgress() {
         lifecycleScope.launch {
             val points = pointRepository.getAllPoints()
-            val originalCompleted = progressRepository.getCompletedCount()
             val databaseCompleted = points.count {
                 progressRepository.isChallengeCompleted(it.id + 1000)
             }
 
-            val totalChallenges = 3 + points.size
-            val completedCount = originalCompleted + databaseCompleted
-            val percentage = completedCount * 100 / totalChallenges
+            val totalChallenges = points.size
+            val completedCount = databaseCompleted
+            val percentage = if (totalChallenges == 0) 0 else completedCount * 100 / totalChallenges
 
             findViewById<TextView>(R.id.txtCompletedCount).text =
                 "$completedCount of $totalChallenges Challenges Completed"
@@ -53,15 +52,6 @@ class ProgressActivity : AppCompatActivity() {
 
             findViewById<ProgressBar>(R.id.progressBar).progress =
                 percentage
-
-            findViewById<TextView>(R.id.txtCityParkStatus).text =
-                "City Park: ${if (progressRepository.isChallengeCompleted(1)) "Completed" else "Not Completed"}"
-
-            findViewById<TextView>(R.id.txtMuseumStatus).text =
-                "Museum: ${if (progressRepository.isChallengeCompleted(2)) "Completed" else "Not Completed"}"
-
-            findViewById<TextView>(R.id.txtLibraryStatus).text =
-                "Library: ${if (progressRepository.isChallengeCompleted(3)) "Completed" else "Not Completed"}"
 
             val container =
                 findViewById<LinearLayout>(R.id.layoutAdditionalProgress)
