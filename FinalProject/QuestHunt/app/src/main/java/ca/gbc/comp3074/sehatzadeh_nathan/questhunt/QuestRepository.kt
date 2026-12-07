@@ -1,6 +1,8 @@
 package ca.gbc.comp3074.sehatzadeh_nathan.questhunt
 
 import android.content.Context
+import org.json.JSONArray
+import org.json.JSONObject
 
 class QuestRepository(context: Context) {
 
@@ -37,30 +39,41 @@ class QuestRepository(context: Context) {
         return getCompletedCount() * 100 / 3
     }
 
-    fun getTeamMembers(): List<String> {
-        val savedMembers = preferences.getString(
-            "team_members",
-            "Player One (Leader),Player Two,Player Three"
-        ) ?: ""
+    data class TeamMember(val name: String, val email: String = "", val phone: String = "")
 
-        return savedMembers.split(",").filter { it.isNotBlank() }
+    fun getTeamContacts(): List<TeamMember> {
+        val saved = preferences.getString("team_contacts", null)
+        if (saved == null) {
+            val names = preferences.getString("team_members", "Player One (Leader),Player Two,Player Three") ?: ""
+            return names.split(",").filter { it.isNotBlank() }.map { TeamMember(it) }
+        }
+        val array = JSONArray(saved)
+        return (0 until array.length()).map { index ->
+            val item = array.getJSONObject(index)
+            TeamMember(item.getString("name"), item.optString("email"), item.optString("phone"))
+        }
     }
 
-    fun addTeamMember(name: String) {
-        val members = getTeamMembers().toMutableList()
-        members.add(name)
+    fun saveTeamContacts(members: List<TeamMember>) {
+        val array = JSONArray()
+        members.forEach { member ->
+            array.put(JSONObject().put("name", member.name).put("email", member.email).put("phone", member.phone))
+        }
+        preferences.edit().putString("team_contacts", array.toString()).apply()
+    }
 
-        preferences.edit()
-            .putString("team_members", members.joinToString(","))
-            .apply()
+    fun getTeamMembers(): List<String> = getTeamContacts().map { it.name }
+
+    fun addTeamMember(name: String) {
+        saveTeamContacts(getTeamContacts() + TeamMember(name))
     }
 
     fun removeTeamMember(name: String) {
-        val members = getTeamMembers().toMutableList()
-        members.remove(name)
-
-        preferences.edit()
-            .putString("team_members", members.joinToString(","))
-            .apply()
+        val members = getTeamContacts().toMutableList()
+        val index = members.indexOfFirst { it.name == name }
+        if (index >= 0 && name != "Player One (Leader)") {
+            members.removeAt(index)
+            saveTeamContacts(members)
+        }
     }
 }

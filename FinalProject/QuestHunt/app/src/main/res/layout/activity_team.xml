@@ -8,6 +8,7 @@
     android:layout_height="match_parent"
     android:background="#000000"
     android:padding="24dp"
+    android:fitsSystemWindows="true"
     tools:context=".TeamActivity">
 
     <TextView
@@ -49,25 +50,34 @@
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 
-    <TextView
-        android:id="@+id/txtMemberList"
+    <ScrollView
+        android:id="@+id/teamListScroll"
         android:layout_width="0dp"
-        android:layout_height="wrap_content"
-        android:text="1. Player One (Leader)&#10;2. Player Two&#10;3. Player Three"
-        android:textColor="#FFFFFF"
-        android:textSize="18sp"
-        android:lineSpacingExtra="12dp"
-        android:background="@drawable/retro_panel_background"
+        android:layout_height="0dp"
         android:layout_marginTop="20dp"
+        android:layout_marginBottom="24dp"
+        android:fillViewport="true"
         app:layout_constraintTop_toBottomOf="@id/txtTeamMembers"
+        app:layout_constraintBottom_toTopOf="@id/btnAddMember"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent" />
+        app:layout_constraintEnd_toEndOf="parent">
+        <TextView
+            android:id="@+id/txtMemberList"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="1. Player One (Leader)&#10;2. Player Two&#10;3. Player Three"
+            android:textColor="#FFFFFF"
+            android:textSize="18sp"
+            android:lineSpacingExtra="12dp"
+            android:background="@drawable/retro_panel_background"
+            />
+    </ScrollView>
 
     <androidx.appcompat.widget.AppCompatButton
         android:id="@+id/btnAddMember"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginTop="24dp"
+        android:layout_marginBottom="16dp"
         android:layout_marginStart="34dp"
         android:layout_marginEnd="34dp"
         android:minHeight="64dp"
@@ -78,7 +88,7 @@
         android:textColor="#FFFFFF"
         android:textSize="24sp"
         app:backgroundTint="@null"
-        app:layout_constraintTop_toBottomOf="@id/txtMemberList"
+        app:layout_constraintBottom_toTopOf="@id/spinnerTeamMembers"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 
@@ -86,7 +96,7 @@
         android:id="@+id/spinnerTeamMembers"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
+        android:layout_marginBottom="12dp"
         android:layout_marginStart="34dp"
         android:layout_marginEnd="34dp"
         android:minHeight="56dp"
@@ -94,7 +104,7 @@
         android:dropDownVerticalOffset="8dp"
         android:background="@drawable/retro_spinner_background"
         android:popupBackground="#000000"
-        app:layout_constraintTop_toBottomOf="@id/btnAddMember"
+        app:layout_constraintBottom_toTopOf="@id/btnRemoveMember"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 
@@ -102,18 +112,18 @@
         android:id="@+id/btnRemoveMember"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_marginTop="12dp"
+        android:layout_marginBottom="24dp"
         android:layout_marginStart="34dp"
         android:layout_marginEnd="34dp"
         android:minHeight="64dp"
         android:background="@drawable/retro_button_background"
         android:fontFamily="@font/qager"
-        android:text="Remove Team Member"
+        android:text="Manage Team Member"
         android:textAllCaps="false"
         android:textColor="#FFFFFF"
         android:textSize="24sp"
         app:backgroundTint="@null"
-        app:layout_constraintTop_toBottomOf="@id/spinnerTeamMembers"
+        app:layout_constraintBottom_toTopOf="@id/btnBackFromTeam"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent" />
 
