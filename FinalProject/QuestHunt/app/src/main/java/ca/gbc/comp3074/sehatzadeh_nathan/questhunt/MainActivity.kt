@@ -61,9 +61,5 @@ class MainActivity : AppCompatActivity() {
 
             insets
         }
-        findViewById<Button>(R.id.btnAbout).post {
-            val width = findViewById<Button>(R.id.btnAbout).width
-            android.util.Log.d("QuestHuntWidth", "About width: $width")
-        }
     }
 }
