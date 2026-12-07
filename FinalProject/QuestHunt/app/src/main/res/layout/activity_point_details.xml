@@ -111,32 +111,32 @@
                 app:layout_constraintStart_toStartOf="parent"
                 app:layout_constraintEnd_toEndOf="parent" />
 
+
             <androidx.appcompat.widget.AppCompatButton
                 android:id="@+id/btnEditPoint"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
                 android:layout_marginStart="34dp"
-                android:layout_marginEnd="34dp"
+                android:layout_marginEnd="6dp"
                 android:minHeight="64dp"
                 android:background="@drawable/retro_button_background"
                 android:fontFamily="@font/qager"
                 android:text="Edit Point"
                 android:textAllCaps="false"
                 android:textColor="#FFFFFF"
-                android:textSize="24sp"
+                android:textSize="20sp"
                 android:visibility="gone"
                 app:backgroundTint="@null"
-                app:layout_constraintTop_toBottomOf="@id/btnComplete"
+                app:layout_constraintTop_toBottomOf="@id/btnRatePoint"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintEnd_toEndOf="parent" />
+                app:layout_constraintEnd_toStartOf="@id/btnDeletePoint" />
 
             <androidx.appcompat.widget.AppCompatButton
                 android:id="@+id/btnDeletePoint"
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:layout_marginStart="34dp"
+                android:layout_marginStart="6dp"
                 android:layout_marginEnd="34dp"
                 android:minHeight="64dp"
                 android:background="@drawable/retro_button_background"
@@ -144,11 +144,11 @@
                 android:text="Delete Point"
                 android:textAllCaps="false"
                 android:textColor="#FFFFFF"
-                android:textSize="24sp"
+                android:textSize="20sp"
                 android:visibility="gone"
                 app:backgroundTint="@null"
-                app:layout_constraintTop_toBottomOf="@id/btnEditPoint"
-                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintTop_toTopOf="@id/btnEditPoint"
+                app:layout_constraintStart_toEndOf="@id/btnEditPoint"
                 app:layout_constraintEnd_toEndOf="parent" />
 
             <androidx.appcompat.widget.AppCompatButton
@@ -166,10 +166,42 @@
                 android:textColor="#FFFFFF"
                 android:textSize="24sp"
                 app:backgroundTint="@null"
-                app:layout_constraintTop_toBottomOf="@id/btnDeletePoint"
+                app:layout_constraintTop_toBottomOf="@id/btnComplete"
                 app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintEnd_toEndOf="parent"
-                app:layout_constraintBottom_toBottomOf="parent" />
+                app:layout_constraintEnd_toEndOf="parent" />
+
+            <TextView
+                android:id="@+id/txtRating"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:gravity="center"
+                android:fontFamily="@font/qager"
+                android:text="Not Yet Rated"
+                android:textColor="#FFFFFF"
+                android:textSize="20sp"
+                app:layout_constraintTop_toBottomOf="@id/btnViewMap"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent" />
+
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/btnRatePoint"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:layout_marginStart="34dp"
+                android:layout_marginEnd="34dp"
+                android:minHeight="64dp"
+                android:background="@drawable/retro_button_background"
+                android:fontFamily="@font/qager"
+                android:text="Rate Point"
+                android:textAllCaps="false"
+                android:textColor="#FFFFFF"
+                android:textSize="24sp"
+                app:backgroundTint="@null"
+                app:layout_constraintTop_toBottomOf="@id/txtRating"
+                app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toEndOf="parent" />
 
         </androidx.constraintlayout.widget.ConstraintLayout>
     </ScrollView>

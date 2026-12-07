@@ -19,6 +19,16 @@ class QuestRepository(context: Context) {
             .apply()
     }
 
+    fun getPointRating(locationId: Int): Float {
+        return preferences.getFloat("rating_$locationId", 0f)
+    }
+
+    fun setPointRating(locationId: Int, rating: Float) {
+        preferences.edit()
+            .putFloat("rating_$locationId", rating)
+            .apply()
+    }
+
     fun getCompletedCount(): Int {
         return (1..3).count { isChallengeCompleted(it) }
     }

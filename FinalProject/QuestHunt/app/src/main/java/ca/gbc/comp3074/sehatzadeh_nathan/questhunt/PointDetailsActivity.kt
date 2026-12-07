@@ -51,11 +51,85 @@ class PointDetailsActivity : AppCompatActivity() {
         val btnViewMap = findViewById<Button>(R.id.btnViewMap)
         btnViewMap.isEnabled = false
 
+        val txtRating = findViewById<TextView>(R.id.txtRating)
+        val btnRatePoint = findViewById<Button>(R.id.btnRatePoint)
+        btnRatePoint.isEnabled = false
+
         val locationId = intent.getIntExtra("locationId", 0)
         val databasePointId = intent.getIntExtra("databasePointId", 0)
 
         val progressRepository = QuestRepository(this)
         val pointRepository = PointRepository(this)
+
+        fun showRating(rating: Float) {
+            txtRating.text = if (rating > 0f) {
+                "Rating: ${rating.toInt()} / 5"
+            } else {
+                "Not Yet Rated"
+            }
+            btnRatePoint.text = if (rating > 0f) "Change Rating" else "Rate Point"
+        }
+
+        fun chooseRating(current: Float, save: (Int) -> Unit) {
+            val row = android.widget.LinearLayout(this).apply {
+                orientation = android.widget.LinearLayout.HORIZONTAL
+                gravity = android.view.Gravity.CENTER
+                val padding = (12 * resources.displayMetrics.density).toInt()
+                setPadding(padding, padding, padding, padding)
+            }
+            var selected = current.toInt().coerceIn(0, 5)
+            val buttons = mutableListOf<androidx.appcompat.widget.AppCompatButton>()
+            val dialog = androidx.appcompat.app.AlertDialog.Builder(this, R.style.RetroDialogTheme)
+                .setTitle("Rate Point (1-5)")
+                .setView(row)
+                .setPositiveButton("Save") { _, _ ->
+                    if (selected in 1..5) save(selected)
+                }
+                .setNegativeButton("Cancel", null)
+                .create()
+
+            fun refreshSelection() {
+                buttons.forEachIndexed { index, button ->
+                    val active = index + 1 == selected
+                    button.backgroundTintList = android.content.res.ColorStateList.valueOf(
+                        if (active) android.graphics.Color.WHITE else android.graphics.Color.BLACK
+                    )
+                    button.setTextColor(if (active) android.graphics.Color.BLACK else android.graphics.Color.WHITE)
+                    val border = android.graphics.drawable.GradientDrawable().apply {
+                        setColor(if (active) android.graphics.Color.WHITE else android.graphics.Color.BLACK)
+                        setStroke((2 * resources.displayMetrics.density).toInt(), android.graphics.Color.WHITE)
+                    }
+                    button.backgroundTintList = null
+                    button.background = border
+                }
+                dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE)?.isEnabled = selected in 1..5
+            }
+
+            for (rating in 1..5) {
+                val button = androidx.appcompat.widget.AppCompatButton(this).apply {
+                    text = rating.toString()
+                    typeface = androidx.core.content.res.ResourcesCompat.getFont(this@PointDetailsActivity, R.font.qager)
+                    textSize = 20f
+                    minWidth = 0
+                    minimumWidth = 0
+                    setPadding(0, 0, 0, 0)
+                    layoutParams = android.widget.LinearLayout.LayoutParams(
+                        0, (48 * resources.displayMetrics.density).toInt(), 1f
+                    ).apply {
+                        val margin = (3 * resources.displayMetrics.density).toInt()
+                        setMargins(margin, 0, margin, 0)
+                    }
+                    setOnClickListener {
+                        selected = rating
+                        refreshSelection()
+                    }
+                }
+                buttons.add(button)
+                row.addView(button)
+            }
+            dialog.show()
+            refreshSelection()
+        }
 
         fun updateStatus(progressId: Int) {
             val completed = progressRepository.isChallengeCompleted(progressId)
@@ -131,6 +205,24 @@ class PointDetailsActivity : AppCompatActivity() {
                         openMap(point.name, point.address, btnViewMap)
                     }
 
+                    var currentRating = point.rating
+                    showRating(currentRating)
+                    btnRatePoint.isEnabled = true
+                    btnRatePoint.setOnClickListener {
+                        chooseRating(currentRating) { rating ->
+                            btnRatePoint.isEnabled = false
+                            lifecycleScope.launch {
+                                val latest = pointRepository.getPointById(databasePointId)
+                                if (latest != null) {
+                                    pointRepository.updatePoint(latest.copy(rating = rating.toFloat()))
+                                    currentRating = rating.toFloat()
+                                    showRating(currentRating)
+                                }
+                                btnRatePoint.isEnabled = true
+                            }
+                        }
+                    }
+
                     val progressId = databasePointId + 1000
 
                     updateStatus(progressId)
@@ -201,6 +293,17 @@ class PointDetailsActivity : AppCompatActivity() {
                 btnViewMap.isEnabled = true
                 btnViewMap.setOnClickListener {
                     openMap(txtLocationName.text.toString(), address, btnViewMap)
+                }
+
+                var currentRating = progressRepository.getPointRating(locationId)
+                showRating(currentRating)
+                btnRatePoint.isEnabled = true
+                btnRatePoint.setOnClickListener {
+                    chooseRating(currentRating) { rating ->
+                        currentRating = rating.toFloat()
+                        progressRepository.setPointRating(locationId, currentRating)
+                        showRating(currentRating)
+                    }
                 }
 
                 updateStatus(locationId)
