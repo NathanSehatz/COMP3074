@@ -14,6 +14,7 @@ import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.launch
 import android.content.Intent
 import android.view.View
+import android.net.Uri
 
 class PointDetailsActivity : AppCompatActivity() {
 
@@ -50,6 +51,9 @@ class PointDetailsActivity : AppCompatActivity() {
 
         val btnViewMap = findViewById<Button>(R.id.btnViewMap)
         btnViewMap.isEnabled = false
+
+        val btnSharePoint = findViewById<Button>(R.id.btnSharePoint)
+        btnSharePoint.isEnabled = false
 
         val txtRating = findViewById<TextView>(R.id.txtRating)
         val btnRatePoint = findViewById<Button>(R.id.btnRatePoint)
@@ -201,6 +205,15 @@ class PointDetailsActivity : AppCompatActivity() {
                         "Address: ${point.address}\n\nTags: ${point.tags.joinToString(", ")}"
                     txtChallenge.text = point.task
                     btnViewMap.isEnabled = true
+                    btnSharePoint.isEnabled = true
+                    btnSharePoint.setOnClickListener {
+                        sharePoint(
+                            txtLocationName.text.toString(),
+                            txtLocationDescription.text.toString(),
+                            txtChallenge.text.toString(),
+                            txtRating.text.toString()
+                        )
+                    }
                     btnViewMap.setOnClickListener {
                         openMap(point.name, point.address, btnViewMap)
                     }
@@ -291,6 +304,15 @@ class PointDetailsActivity : AppCompatActivity() {
 
                 txtLocationDescription.append("\n\nAddress: $address")
                 btnViewMap.isEnabled = true
+                btnSharePoint.isEnabled = true
+                btnSharePoint.setOnClickListener {
+                    sharePoint(
+                        txtLocationName.text.toString(),
+                        txtLocationDescription.text.toString(),
+                        txtChallenge.text.toString(),
+                        txtRating.text.toString()
+                    )
+                }
                 btnViewMap.setOnClickListener {
                     openMap(txtLocationName.text.toString(), address, btnViewMap)
                 }
@@ -321,6 +343,44 @@ class PointDetailsActivity : AppCompatActivity() {
             }
         }
     }
+    private fun sharePoint(
+        name: String,
+        description: String,
+        task: String,
+        rating: String
+    ) {
+        val subject = "Quest Hunt - $name"
+
+        val message = """
+            Quest Hunt - $name
+
+            $description
+
+            Challenge:
+            $task
+
+            $rating
+
+            Shared from Quest Hunt
+        """.trimIndent()
+
+        val uri = Uri.parse(
+            "mailto:?subject=${Uri.encode(subject)}&body=${Uri.encode(message)}"
+        )
+
+        val emailIntent = Intent(Intent.ACTION_SENDTO, uri)
+
+        try {
+            startActivity(emailIntent)
+        } catch (_: android.content.ActivityNotFoundException) {
+            Toast.makeText(
+                this,
+                "No email application available",
+                Toast.LENGTH_SHORT
+            ).show()
+        }
+    }
+
     @Suppress("DEPRECATION")
     private fun openMap(name: String, address: String, button: Button) {
         button.isEnabled = false

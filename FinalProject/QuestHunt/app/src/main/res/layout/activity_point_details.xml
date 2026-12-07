@@ -157,17 +157,35 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
                 android:layout_marginStart="34dp"
-                android:layout_marginEnd="34dp"
+                android:layout_marginEnd="6dp"
                 android:minHeight="64dp"
                 android:background="@drawable/retro_button_background"
                 android:fontFamily="@font/qager"
                 android:text="View Map"
                 android:textAllCaps="false"
                 android:textColor="#FFFFFF"
-                android:textSize="24sp"
+                android:textSize="20sp"
                 app:backgroundTint="@null"
                 app:layout_constraintTop_toBottomOf="@id/btnComplete"
                 app:layout_constraintStart_toStartOf="parent"
+                app:layout_constraintEnd_toStartOf="@id/btnSharePoint" />
+
+            <androidx.appcompat.widget.AppCompatButton
+                android:id="@+id/btnSharePoint"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="6dp"
+                android:layout_marginEnd="34dp"
+                android:minHeight="64dp"
+                android:background="@drawable/retro_button_background"
+                android:fontFamily="@font/qager"
+                android:text="Share Point"
+                android:textAllCaps="false"
+                android:textColor="#FFFFFF"
+                android:textSize="20sp"
+                app:backgroundTint="@null"
+                app:layout_constraintTop_toTopOf="@id/btnViewMap"
+                app:layout_constraintStart_toEndOf="@id/btnViewMap"
                 app:layout_constraintEnd_toEndOf="parent" />
 
             <TextView
